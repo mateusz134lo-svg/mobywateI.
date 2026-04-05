@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mObywatel UI</title>
+<style>
+body {
+    margin:0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto;
+    background:#eef1f6;
+}
+
+/* Header */
+.header {
+    background:#0b1f44;
+    color:white;
+    padding:18px;
+    font-size:20px;
+    text-align:center;
+    font-weight:600;
+}
+
+/* Slider kart */
+.slider {
+    display:flex;
+    overflow-x:auto;
+    gap:15px;
+    padding:20px;
+}
+
+.card {
+    min-width:260px;
+    height:160px;
+    border-radius:16px;
+    padding:15px;
+    color:white;
+    position:relative;
+    flex-shrink:0;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* Różne karty */
+.id { background:linear-gradient(135deg,#0b1f44,#1c3d8f); }
+.license { background:linear-gradient(135deg,#1c3d8f,#4b6cb7); }
+
+/* Zdjęcie */
+.profile {
+    width:55px;
+    height:55px;
+    border-radius:10px;
+    object-fit:cover;
+    background:#ccc;
+}
+
+/* Teksty */
+.name {
+    margin-top:10px;
+    font-size:16px;
+    font-weight:600;
+}
+
+.label {
+    font-size:12px;
+    opacity:0.8;
+}
+
+/* Przycisk */
+.open-btn {
+    position:absolute;
+    bottom:10px;
+    right:10px;
+    background:white;
+    color:#0b1f44;
+    border:none;
+    padding:6px 10px;
+    border-radius:8px;
+    font-size:12px;
+    cursor:pointer;
+}
+
+/* Overlay */
+.overlay {
+    position:fixed;
+    inset:0;
+    background:#0b1f44;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+.doc {
+    background:white;
+    width:90%;
+    max-width:350px;
+    border-radius:20px;
+    padding:20px;
+    text-align:center;
+    animation:fade 0.3s;
+}
+
+.doc img {
+    width:90px;
+    height:90px;
+    border-radius:12px;
+    object-fit:cover;
+}
+
+.close {
+    position:absolute;
+    top:15px;
+    right:20px;
+    color:white;
+    font-size:22px;
+    cursor:pointer;
+}
+
+@keyframes fade {
+    from {opacity:0; transform:scale(0.9);}
+    to {opacity:1; transform:scale(1);}
+}
+
+/* Formularz */
+.form {
+    padding:15px;
+}
+input {
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+button.save {
+    width:100%;
+    padding:12px;
+    background:#0b1f44;
+    color:white;
+    border:none;
+    border-radius:10px;
+    margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">mObywatel</div>
+
+<!-- Formularz -->
+<div class="form">
+    <input id="name" value="Jan Kowalski">
+    <input id="license" value="B">
+    <input type="file" id="photo">
+    <button class="save" onclick="save()">Zapisz</button>
+</div>
+
+<!-- Karty -->
+<div class="slider">
+    <div class="card id">
+        <img id="img1" class="profile">
+        <div class="name" id="name1">Jan Kowalski</div>
+        <div class="label">Dowód osobisty</div>
+        <button class="open-btn" onclick="openDoc()">Otwórz</button>
+    </div>
+
+    <div class="card license">
+        <img id="img2" class="profile">
+        <div class="name" id="name2">Kat. B</div>
+        <div class="label">Prawo jazdy</div>
+        <button class="open-btn" onclick="openDoc()">Otwórz</button>
+    </div>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay">
+    <div class="close" onclick="closeDoc()">×</div>
+    <div class="doc">
+        <img id="docImg">
+        <h2 id="docName">Jan Kowalski</h2>
+        <p id="docLicense">Prawo jazdy: B</p>
+        <canvas id="qr"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<script>
+function save(){
+    let name = document.getElementById('name').value;
+    let lic = document.getElementById('license').value;
+
+    name1.textContent = name;
+    name2.textContent = "Kat. " + lic;
+    docName.textContent = name;
+    docLicense.textContent = "Prawo jazdy: " + lic;
+
+    QRCode.toCanvas(document.getElementById('qr'), name + " " + lic);
+}
+
+// zdjęcie
+photo.onchange = e => {
+    let file = e.target.files[0];
+    let r = new FileReader();
+    r.onload = ev => {
+        img1.src = ev.target.result;
+        img2.src = ev.target.result;
+        docImg.src = ev.target.result;
+    }
+    r.readAsDataURL(file);
+}
+
+// overlay
+function openDoc(){
+    overlay.style.display="flex";
+}
+function closeDoc(){
+    overlay.style.display="none";
+}
+
+// init
+save();
+</script>
+
+</body>
+</html>
